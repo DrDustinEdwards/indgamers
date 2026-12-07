@@ -20,9 +20,9 @@
     "format:check": "oxfmt --check"
   },
   "dependencies": {
-    "@drdustinedwards/site-helpers": "github:DrDustinEdwards/prelum#v0.70.4",
+    "@drdustinedwards/site-helpers": "github:DrDustinEdwards/prelum#v0.71.0",
     "@dustinedwards/d1-dump": "github:DrDustinEdwards/d1-dump#v0.19.1",
-    "@dustinedwards/site-api": "github:DrDustinEdwards/site-api#v0.54.0",
+    "@dustinedwards/site-api": "github:DrDustinEdwards/site-api#v0.55.0",
     "@dustinedwards/site-runtime": "github:DrDustinEdwards/site-runtime#v0.195.0",
     "@fontsource/press-start-2p": "5.3.1",
     "capsomer": "github:DrDustinEdwards/capsomer#v0.167.0",
