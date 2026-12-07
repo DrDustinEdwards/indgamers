@@ -20,9 +20,9 @@ const SPRITE = ["sprite: |", "  .m.", "  m#m", "  .m."];
 const source = (lines: string[], body = "Hello **world**.\n") =>
   `---\n${lines.join("\n")}\n---\n${body}`;
 const devlog = (...extra: string[]) =>
-  source(["kind: devlog", "title: Test post", "summary: A test post.", ...extra]);
+  source(["kind: devlog", "title: Test post", "excerpt: A test post.", ...extra]);
 const game = (...extra: string[]) =>
-  source(["kind: game", "title: Test game", "summary: A test game.", ...extra]);
+  source(["kind: game", "title: Test game", "excerpt: A test game.", ...extra]);
 
 function sample() {
   const db = migratedDb();
@@ -216,7 +216,7 @@ test("a source that would not show is refused in plain words, and nothing is sav
     client.publish("bare-post", { expectedVersion: bare.version, changeId: change() }),
   );
   assert.equal(published.status, 422);
-  assert.match(published.message, /Write a summary/);
+  assert.match(published.message, /Write an excerpt/);
 });
 
 test("every revision is kept, with its author and the change that replaced it, and a delete alone removes them", async () => {
@@ -276,7 +276,7 @@ test("tags reach the live page, and the trash takes a live entry off the site un
     changeId: change(),
   });
   assert.deepEqual((await listEntries(env, "devlog"))[0].tags, ["two", "three words"]);
-  assert.equal((await client.get("test-post")).source.includes("summary: A test post."), true);
+  assert.equal((await client.get("test-post")).source.includes("excerpt: A test post."), true);
 
   const trashed = await client.trash("test-post", {
     expectedVersion: tagged.version,
@@ -321,4 +321,20 @@ test("the migrations carry site-api's SQL as it ships", () => {
     readFileSync(new URL(`../drizzle/${name}`, import.meta.url), "utf8");
   assert.ok(migration("0001_media.sql").includes(MEDIA_LIBRARY_SQL));
   assert.ok(migration("0002_site_api_store.sql").includes(SITE_API_STORE_SQL));
+});
+
+const { previewSource, parseSource } = await site("lib/carrel/source.ts");
+
+test("a bare draft with no front matter previews as a devlog post titled by its first heading", () => {
+  const shown = parseSource(previewSource("# Conformance probe\n"));
+  assert.equal(shown.kind, "devlog");
+  assert.equal(shown.title, "Conformance probe");
+  assert.equal(parseSource(previewSource("Just words.\n")).title, "Untitled");
+  const own = devlog();
+  assert.equal(previewSource(own), own);
+});
+
+test("a save still needs its front matter, and the front matter's summary key is the contract's excerpt", () => {
+  assert.throws(() => parseSource("# Conformance probe\n"), /kind must be/);
+  assert.throws(() => parseSource(devlog("summary: Old name.")), /no summary/);
 });

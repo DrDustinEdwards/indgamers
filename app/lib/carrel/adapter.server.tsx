@@ -13,7 +13,7 @@ import { renderEntry } from "~/lib/content.server";
 import { eq } from "drizzle-orm";
 import { carrelEntries } from "./entries.server";
 import { carrelMediaAdapter } from "./media-adapter.server";
-import { parseSource, SourceError } from "./source";
+import { parseSource, previewSource, SourceError } from "./source";
 
 /** The page's own document attributes, so the stylesheet draws the preview as it draws the page (root.tsx). */
 const ATTRIBUTES = {
@@ -40,7 +40,8 @@ export function createCarrelAdapter(
 
     // The entry as its page will show it: a saved entry keeps its date, a new one is dated now.
     preview: {
-      async render({ id, source }) {
+      async render({ id, source: sent }) {
+        const source = previewSource(sent);
         try {
           const { title } = parseSource(source);
           const [row] = id

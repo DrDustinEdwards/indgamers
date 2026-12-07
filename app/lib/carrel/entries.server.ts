@@ -173,6 +173,8 @@ export function carrelEntries(
   }
 
   return {
+    // The excerpt is front matter's summary a list shows (source.ts).
+    postFields: ["excerpt"],
     filters: ["kind", "tag", "published"],
     publishedAtSettable: true,
     hasDraft: true,
@@ -237,7 +239,7 @@ export function carrelEntries(
       const entry = parsedFor(row.kind, source);
       if (!entry.summary)
         throw new RefusedError(
-          "Write a summary before publishing: lists and search results show it.",
+          "Write an excerpt before publishing: lists and search results show it.",
         );
       const now = new Date().toISOString();
       const publishedAt = input.publishedAt ? utc(input.publishedAt) : (row.publishedAt ?? now);

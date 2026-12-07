@@ -27,7 +27,7 @@ the share image in `public/` are drawn from the same controller.
 
 A game page or a devlog post is an entry in D1 (`drizzle/0000_entries.sql`), written in Carrel through the site
 API at `/api/carrel/v1` (`app/lib/carrel/entries.server.ts`). An entry is Markdown with front matter
-(`app/lib/carrel/source.ts`): `kind` (`game` or `devlog`), `title`, `summary`, `tags` and `sprite`, the entry's own
+(`app/lib/carrel/source.ts`): `kind` (`game` or `devlog`), `title`, `excerpt` (the one-line summary lists show), `tags` and `sprite`, the entry's own
 pixel grid; a game also takes `status` and `playUrl`, and a post takes `game`, the game it is about. The entry's id
 is its address, `/games/<id>` or `/devlog/<id>`. A save is a draft nobody sees and a publish puts it on the site;
 every earlier state is kept (`entry_revisions`). A preview link Carrel makes (`/preview/<token>`) shows a draft to
