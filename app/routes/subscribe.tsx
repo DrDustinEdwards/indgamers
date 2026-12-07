@@ -1,6 +1,5 @@
 import { data } from "react-router";
 import { getEnv } from "@dustinedwards/site-runtime/context";
-import { PRIVATE_PAGE_HEADERS } from "@dustinedwards/site-runtime/edge-cache";
 import { Link } from "capsomer/react/link";
 import { NewsletterSignup, type NewsletterState } from "capsomer/react/newsletter-signup";
 // The sign-up's own styles and the parts it is built from: the field, the status glyph, the alert that says the answer.
@@ -12,9 +11,6 @@ import "capsomer/newsletter-signup.css";
 import { signup } from "~/lib/newsletter.server";
 import { pageHead } from "~/lib/site";
 import type { Route } from "./+types/subscribe";
-
-// A form's answer is for the person who posted it, so none of this route is stored at the edge.
-export const headers = () => PRIVATE_PAGE_HEADERS;
 
 export const meta: Route.MetaFunction = () =>
   pageHead({

@@ -131,7 +131,7 @@ function sample() {
   const saveDraft = async (id: string, body: string, version: string | null = null) =>
     (
       await client.saveDraft(id, {
-        source: `---\nkind: devlog\ntitle: Test post\nsummary: A test post.\n---\n${body}\n`,
+        source: `---\nkind: devlog\ntitle: Test post\nexcerpt: A test post.\n---\n${body}\n`,
         expectedVersion: version,
         changeId: `entry-${++changes}`,
       })
@@ -176,6 +176,9 @@ test("the entries and the media group pass Carrel's conformance suite, a real up
   );
   const meta = await createSiteClient({ baseUrl: adapter.site.origin, key, fetch: handle }).meta();
   const capabilities = meta.capabilities as Record<string, unknown>;
+  // The probe post Carrel's scoreboard publishes fills each listed post field, so the excerpt must be listed for it to
+  // have the one thing a publish needs.
+  assert.deepEqual(capabilities.postFields, ["excerpt"]);
   assert.deepEqual(capabilities.contentFilters, ["kind", "tag", "published", "trashed"]);
   for (const capability of [
     "contentDelete",

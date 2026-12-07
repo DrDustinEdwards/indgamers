@@ -12,6 +12,7 @@ export type EntryKind = (typeof ENTRY_KINDS)[number];
 export interface EntrySource {
   kind: EntryKind;
   title: string;
+  /** The front matter's `excerpt`, the contract's name for the summary a list shows. */
   summary: string;
   sprite: string | null;
   tags: string[];
@@ -27,7 +28,7 @@ export interface EntrySource {
 /** A source the site refuses; the message is for the person writing it. */
 export class SourceError extends Error {}
 
-const KEYS = ["kind", "title", "summary", "sprite", "tags", "status", "playUrl", "game"];
+const KEYS = ["kind", "title", "excerpt", "sprite", "tags", "status", "playUrl", "game"];
 
 /** A text field: absent or blank is null; anything but text is refused. */
 function text(data: Record<string, unknown>, key: string): string | null {
@@ -86,7 +87,7 @@ export function parseSource(source: string): EntrySource {
   return {
     kind,
     title,
-    summary: text(data, "summary") ?? "",
+    summary: text(data, "excerpt") ?? "",
     sprite,
     tags: rawTags as string[],
     status,
@@ -94,4 +95,14 @@ export function parseSource(source: string): EntrySource {
     game,
     body: content,
   };
+}
+
+/**
+ * A preview may be a bare draft with no front matter (the editor's first lines, the conformance probe's): drawn as a
+ * devlog post titled by its first heading. A save still needs its front matter.
+ */
+export function previewSource(source: string): string {
+  if (/^---\r?\n/.test(source)) return source;
+  const heading = /^#\s+(.+)$/m.exec(source)?.[1]?.trim() ?? "Untitled";
+  return `---\nkind: devlog\ntitle: ${JSON.stringify(heading)}\n---\n${source}`;
 }
