@@ -51,7 +51,9 @@ const site = defineSite<Env>({
   steps: [
     // Each size cached at the edge.
     mediaStep(serveMedia),
-    siteApiStep(async (env, kit) => carrelApi(env, kit.url.origin, await kit.stylesheets())),
+    siteApiStep(async (env, kit) =>
+      carrelApi(env, kit.url.origin, await kit.stylesheets(), (request) => kit.render(request)),
+    ),
   ],
   preloads: FONT_PRELOADS,
   // A post or game Carrel removed answers 410, not 404, so a webmention receiver drops it.
