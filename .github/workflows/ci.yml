@@ -92,7 +92,8 @@ jobs:
       # takes all traffic; a refused one goes back to the version it shared traffic with. A deploy that adds a Durable Object
       # migration sets gradual-percent to 0 for that deploy, and devkit deploys a push at once when it changes a migration a
       # person must apply (it rewrites rows, drops a column or says `-- contract:`), since the old version cannot read that.
-      gradual-percent: 10
+      # 0 for the first deploy: there is no earlier version to share traffic with, and it adds the RateLimiter class.
+      gradual-percent: 0
       gradual-minutes: 10
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
