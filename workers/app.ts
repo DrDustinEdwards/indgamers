@@ -4,11 +4,10 @@ import type { ServerBuild } from "react-router";
 import { siteApiStep } from "@dustinedwards/site-api";
 import { standardFiles } from "@drdustinedwards/site-helpers/files";
 import { markdownCopies } from "@drdustinedwards/site-helpers/markdown-copy";
-import { operatorJobTools } from "@dustinedwards/site-runtime/cron";
+import { mediaStep } from "@dustinedwards/site-runtime/site-kit";
 import { defineSite, siteRenderer, siteWorker } from "@dustinedwards/site-runtime/worker";
-import { allCronJobs, cronJobs } from "../app/lib/cron.server";
+import { cronJobs, operator } from "../app/lib/cron.server";
 import { carrelApi } from "../app/lib/carrel/handler.server";
-import { backup } from "../app/lib/backup.server";
 import { serveMedia } from "../app/lib/media/serve.server";
 import {
   CONTACT_EMAIL,
@@ -47,19 +46,10 @@ const site = defineSite<Env>({
       lang: "en",
     },
   }),
-  operator: (env) =>
-    operatorJobTools({
-      db: env.DB,
-      jobs: () => allCronJobs(env),
-      backupStatus: () => backup.status(env),
-      files: ["media"],
-    }),
+  operator,
   steps: [
     // Each size cached at the edge.
-    (request, env, _ctx, { url }) =>
-      url.pathname.startsWith("/media/")
-        ? serveMedia(request, env, (caches as CacheStorage & { default: Cache }).default)
-        : undefined,
+    mediaStep(serveMedia),
     siteApiStep(async (env, kit) => carrelApi(env, kit.url.origin, await kit.stylesheets())),
   ],
   preloads: FONT_PRELOADS,
