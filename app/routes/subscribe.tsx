@@ -1,5 +1,6 @@
 import { data } from "react-router";
 import { getEnv } from "@dustinedwards/site-runtime/context";
+import { publicPageHeaders } from "@dustinedwards/site-runtime/edge-cache";
 import { Link } from "capsomer/react/link";
 import { NewsletterSignup, type NewsletterState } from "capsomer/react/newsletter-signup";
 // The sign-up's own styles and the parts it is built from: the field, the status glyph, the alert that says the answer.
@@ -11,6 +12,9 @@ import "capsomer/newsletter-signup.css";
 import { signup } from "~/lib/newsletter.server";
 import { pageHead } from "~/lib/site";
 import type { Route } from "./+types/subscribe";
+
+// The form page is the same for everyone, so it is shared like the other public pages; the answer is a POST, never stored.
+export const headers = () => publicPageHeaders();
 
 export const meta: Route.MetaFunction = () =>
   pageHead({
