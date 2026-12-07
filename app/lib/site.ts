@@ -1,4 +1,5 @@
 import { defineHead } from "@drdustinedwards/site-helpers/head";
+import { organization } from "@drdustinedwards/site-helpers/schema";
 
 export const SITE_URL = "https://indgamers.com";
 /** The name, always written with its brackets. */
@@ -8,6 +9,9 @@ export const SITE_DESCRIPTION = "Independent game studio.";
 
 /** The studio's Roblox group: where its games are published and where players join. */
 export const ROBLOX_GROUP_URL = "https://www.roblox.com/communities/737815293/Ind-ie-Gamers";
+
+/** The other ways people write and search the name; search engines read them from the site's structured data. */
+export const SITE_ALTERNATE_NAMES = ["Indie Gamers", "IndGamers", "Ind Gamers", "indgamers.com"];
 
 /** Where a visitor writes to the studio. */
 export const CONTACT_EMAIL = "hello@indgamers.com";
@@ -22,7 +26,7 @@ export const INDEXNOW_KEY = "62335c958f9c9eafba60e12f76e4d0f6";
 export const ACCESSIBILITY_REVIEWED = "2026-12-06";
 
 export const PRIVACY_PATH = "/privacy";
-export const PRIVACY_REVIEWED = "2026-12-06";
+export const PRIVACY_REVIEWED = "2026-12-07";
 
 export const DEVLOG_FEED_PATH = "/devlog/feed.xml";
 
@@ -53,3 +57,14 @@ export const titled = (title: string) => `${title} | ${SITE_NAME}`;
 /** Where an entry is read: /games/<slug> or /devlog/<slug>. */
 export const entryPath = (entry: { kind: "devlog" | "game"; slug: string }) =>
   `/${entry.kind === "game" ? "games" : "devlog"}/${entry.slug}`;
+
+/** The studio as structured data: its name and the others it goes by, its logo and its Roblox group. */
+export const studio = () => ({
+  ...organization({
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon-192.png`,
+    sameAs: [ROBLOX_GROUP_URL],
+  }),
+  alternateName: SITE_ALTERNATE_NAMES,
+});

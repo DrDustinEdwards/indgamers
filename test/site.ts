@@ -71,7 +71,7 @@ export function fakeD1(db: DatabaseSync) {
   };
 }
 
-/** A database with every migration applied in order, the seed included, as the deploy applies them. */
+/** A database with every migration applied in order, as the deploy applies them. */
 export function migratedDb(): DatabaseSync {
   const db = new DatabaseSync(":memory:");
   const dir = new URL("../drizzle/", import.meta.url);

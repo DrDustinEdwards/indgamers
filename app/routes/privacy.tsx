@@ -72,6 +72,10 @@ export default function Privacy() {
             {BUSINESS_NAME} can read.
           </li>
           <li>
+            Mail to the studio's addresses, hello@indgamers.com among them, passes through
+            Cloudflare Email Routing to {BUSINESS_NAME}'s inbox.
+          </li>
+          <li>
             Games on Roblox are played on Roblox, under Roblox's own privacy policy. This site gets
             nothing from your Roblox account.
           </li>

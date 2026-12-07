@@ -5,7 +5,7 @@ import { copyright } from "capsomer/behavior/family-footer";
 import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@dustinedwards/site-runtime/business";
 import { useState, type ReactNode } from "react";
 import { CONTROLLER } from "~/lib/art";
-import { DEVLOG_FEED_PATH, ROBLOX_GROUP_URL, SITE_NAME } from "~/lib/site";
+import { CONTACT_EMAIL, DEVLOG_FEED_PATH, ROBLOX_GROUP_URL, SITE_NAME } from "~/lib/site";
 import { THEME_KEY } from "~/lib/theme";
 import { PixelArt, Wordmark } from "./PixelArt";
 
@@ -75,6 +75,7 @@ function Footer({ shelves }: { shelves: Shelves }) {
         <nav className="cap-site-footer-links" data-links="quiet" aria-label="Footer">
           <a href={ROBLOX_GROUP_URL}>Roblox group</a>
           {shelves.devlog && <a href={DEVLOG_FEED_PATH}>Devlog feed</a>}
+          <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
           <a href="/accessibility">Accessibility</a>
           <a href="/privacy">Privacy</a>
         </nav>

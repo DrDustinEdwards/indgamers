@@ -29,7 +29,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   return data(state, { status });
 }
 
-/** The sign-up form alone, posting to /subscribe with no script: also for the home page and the footer. */
+/** The sign-up form alone, posting to /subscribe with no script: also for the home page. */
 export function SubscribeForm({ compact, state }: { compact?: boolean; state?: NewsletterState }) {
   return (
     <NewsletterSignup

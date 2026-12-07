@@ -1,4 +1,4 @@
-// Copy to wrangler.jsonc (gitignored: this repository is public) and put the D1 database's id in place
+// Copy to wrangler.jsonc (gitignored: it carries the D1 id) and put the D1 database's id in place
 // of <D1_DATABASE_ID>. CI's deploy job writes it the same way from the repository variable D1_DATABASE_ID.
 // Secrets are set with `wrangler secret put`, never here: CARREL_SITE_KEY (Carrel's key for this site), ANTHROPIC_API_KEY (the
 // media suggestions, straight at Anthropic), SUBSCRIBE_LINK_KEY (64 hex characters, `openssl rand -hex 32`: signs the mailing

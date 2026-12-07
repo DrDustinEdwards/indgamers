@@ -7,7 +7,7 @@
 /.react-router/
 /build/
 
-# Cloudflare: wrangler.jsonc holds the D1 id; only the .example is committed (public repo).
+# Cloudflare: wrangler.jsonc holds the D1 id; only the .example is committed.
 wrangler.jsonc
 .wrangler
 .dev.vars*

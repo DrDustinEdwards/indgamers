@@ -1,6 +1,6 @@
 # Typecheck, test, build on every pull request and on main, then a deploy from main.
-# A run on main is never canceled, so a deploy cannot stop halfway. wrangler.jsonc is not committed (public
-# repo, it carries the D1 id): the checks run on the .example, and the deploy writes the id in from a variable.
+# A run on main is never canceled, so a deploy cannot stop halfway. wrangler.jsonc is not committed (it carries the
+# D1 id): the checks run on the .example, and the deploy writes the id in from a variable.
 
 name: CI
 
@@ -59,9 +59,8 @@ jobs:
       - name: Build
         run: npm run build
 
-  # A merge to main deploys once CI is green: migrations first, then the Worker. Dormant until the repo
-  # variable CF_DEPLOY is 'true' (with D1_DATABASE_ID set, and the secrets CLOUDFLARE_API_TOKEN and
-  # CLOUDFLARE_ACCOUNT_ID), so nothing deploys before the Cloudflare cutover.
+  # A merge to main deploys once CI is green: migrations first, then the Worker. It needs the repo variable
+  # CF_DEPLOY set to 'true' (with D1_DATABASE_ID set, and the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
   # devkit's shared deploy (worker-deploy.yml): it reads the D1 Time Travel bookmark (`d1-database`), so a bad migration is
   # one restore to undo, then writes the D1 id into the config, applies the pending migrations that only add
   # (devkit-migrations --apply; a drop, rename or row delete waits for a hand run) and builds,

@@ -1,12 +1,12 @@
 import { useLoaderData } from "react-router";
-import { article, jsonLd, organization } from "@drdustinedwards/site-helpers/schema";
+import { article, jsonLd } from "@drdustinedwards/site-helpers/schema";
 import { getEnv } from "@dustinedwards/site-runtime/context";
 import { publicPageHeaders } from "@dustinedwards/site-runtime/edge-cache";
 import type { Route } from "./+types/devlog.$slug";
 import { EntryPage } from "~/components/EntryPage";
 import { getEntry } from "~/lib/content.server";
 import { entryPath } from "~/lib/site";
-import { pageHead, SITE_NAME, SITE_URL, titled } from "~/lib/site";
+import { pageHead, SITE_URL, studio, titled } from "~/lib/site";
 
 export const headers = () => publicPageHeaders();
 
@@ -21,7 +21,7 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) => {
   const { entry } = data;
   const path = entryPath(entry);
   const dates = { published: entry.publishedAt, modified: entry.updatedAt };
-  const studio = organization({ name: SITE_NAME, url: SITE_URL });
+  const author = studio();
   return [
     ...pageHead({
       path,
@@ -37,8 +37,8 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) => {
         description: entry.summary,
         ...dates,
         tags: entry.tags,
-        author: studio,
-        publisher: studio,
+        author,
+        publisher: author,
         type: "BlogPosting",
       }),
     ),
