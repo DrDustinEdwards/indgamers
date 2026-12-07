@@ -25,6 +25,9 @@ export const INDEXNOW_KEY = "62335c958f9c9eafba60e12f76e4d0f6";
 /** The day the accessibility statement was last reviewed: the date it states, and its sitemap lastmod. */
 export const ACCESSIBILITY_REVIEWED = "2026-12-06";
 
+/** The day the sign-up page and the home page's own text last changed: their sitemap lastmod until an entry is newer. */
+export const PAGES_REVIEWED = "2026-12-07";
+
 export const PRIVACY_PATH = "/privacy";
 export const PRIVACY_REVIEWED = "2026-12-07";
 
