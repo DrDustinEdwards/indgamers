@@ -1,15 +1,14 @@
 // The mailing list, double opt-in over `subscribers` (site-runtime's ./newsletter): an address stays pending until its
 // owner opens the mailed signed link, and an unsubscribed one needs that confirmation too. The cross-site check on
 // every POST is site-runtime's worker, so nothing here repeats it.
-import { and, eq, isNull } from "drizzle-orm";
 import { readForm } from "@dustinedwards/site-runtime/body";
 import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@dustinedwards/site-runtime/business";
 import { isEmail, sendEmail } from "@dustinedwards/site-runtime/email";
+import { newsletter, type Confirmation } from "@dustinedwards/site-runtime/newsletter";
 import {
-  newsletter,
-  type Confirmation,
-  type SubscriberStore,
-} from "@dustinedwards/site-runtime/newsletter";
+  drizzleSubscriberStore,
+  unsubscribeFlow,
+} from "@dustinedwards/site-runtime/newsletter-drizzle";
 import { ipKey, limit, mustStop } from "@dustinedwards/site-runtime/rate-limit";
 import { indgamers } from "@dustinedwards/site-runtime/sites";
 import { renderEmail, verification } from "capsomer/email";
@@ -26,46 +25,7 @@ const FORM_BYTES = 16 * 1024;
 // Signup posts per address in a minute: the form can fill the list, and every post can mail someone. A counter that is down lets the request through.
 const SIGNUP_LIMIT = 5;
 
-function store(env: Env): SubscriberStore {
-  const db = getDb(env);
-  return {
-    async find(email) {
-      const [row] = await db
-        .select({
-          confirmedAt: subscribers.confirmedAt,
-          unsubscribedAt: subscribers.unsubscribedAt,
-          confirmSentAt: subscribers.confirmSentAt,
-        })
-        .from(subscribers)
-        .where(eq(subscribers.email, email))
-        .limit(1);
-      return row ?? null;
-    },
-    async upsertPending(email, confirmSentAt) {
-      // Only confirm_sent_at changes: a pending row stays pending and an unsubscribed one stays unsubscribed until the new link is confirmed.
-      await db
-        .insert(subscribers)
-        .values({ email, unsubscribeToken: crypto.randomUUID(), confirmSentAt })
-        .onConflictDoUpdate({ target: subscribers.email, set: { confirmSentAt } });
-    },
-    async confirm(email, confirmSentAt, at) {
-      const updated = await db
-        .update(subscribers)
-        .set({ confirmedAt: at, consentedAt: at, unsubscribedAt: null, confirmSentAt: null })
-        .where(and(eq(subscribers.email, email), eq(subscribers.confirmSentAt, confirmSentAt)))
-        .returning({ email: subscribers.email });
-      return updated.length > 0;
-    },
-    async unsubscribe(token, at) {
-      const updated = await db
-        .update(subscribers)
-        .set({ unsubscribedAt: at })
-        .where(and(eq(subscribers.unsubscribeToken, token), isNull(subscribers.unsubscribedAt)))
-        .returning({ email: subscribers.email });
-      return updated.length > 0;
-    },
-  };
-}
+const store = (env: Env) => drizzleSubscriberStore(getDb(env), subscribers);
 
 function list(env: Env) {
   return newsletter({
@@ -147,35 +107,13 @@ export function confirmSubscription(env: Env, token: string | null, now = new Da
   return list(env).confirm(token, now);
 }
 
-export type Unsubscribe = {
-  status: "confirm" | "done" | "already" | "invalid";
-  email?: string;
-  token?: string;
-};
+const unsubscribing = (env: Env) => unsubscribeFlow(getDb(env), subscribers, store(env));
 
-/** Read only, like checkConfirmation: the unsubscribe page's GET. */
-export async function checkUnsubscribe(env: Env, token: string | null): Promise<Unsubscribe> {
-  if (!token) return { status: "invalid" };
-  const [row] = await getDb(env)
-    .select({ email: subscribers.email, unsubscribedAt: subscribers.unsubscribedAt })
-    .from(subscribers)
-    .where(eq(subscribers.unsubscribeToken, token))
-    .limit(1);
-  if (!row) return { status: "invalid" };
-  if (row.unsubscribedAt) return { status: "already", email: row.email };
-  return { status: "confirm", email: row.email, token };
-}
+/** Read only: the unsubscribe page's GET, since mail scanners open every link. */
+export const checkUnsubscribe = (env: Env, token: string | null) => unsubscribing(env).check(token);
 
-export async function unsubscribe(
-  env: Env,
-  token: string | null,
-  now = new Date(),
-): Promise<Unsubscribe> {
-  const check = await checkUnsubscribe(env, token);
-  if (check.status !== "confirm") return check;
-  await list(env).unsubscribe(token, now);
-  return { status: "done", email: check.email };
-}
+export const unsubscribe = (env: Env, token: string | null, now = new Date()) =>
+  unsubscribing(env).unsubscribe(token, now);
 
 /** The `token` field of a confirm or unsubscribe button's POST, or null when there is none or the form cannot be read. */
 export async function formToken(request: Request): Promise<string | null> {
