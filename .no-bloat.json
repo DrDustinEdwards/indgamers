@@ -1,0 +1,27 @@
+{
+  "baseline": {
+    "measured_at": "653cbf5",
+    "knip": {},
+    "jscpd": {
+      "clones": 0,
+      "lines": 0,
+      "percentage": 0,
+      "unread": 0
+    },
+    "shared copies": {
+      "clones": 0,
+      "lines": 0
+    },
+    "legacy": {},
+    "size": {},
+    "tests": {
+      "files": 3,
+      "cases": 17
+    },
+    "comments": {
+      "lines": 264,
+      "code": 3299,
+      "percentage": 7.41
+    }
+  }
+}

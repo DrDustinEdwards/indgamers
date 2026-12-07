@@ -1,0 +1,203 @@
+/* indgamers.com on Capsomer: the mint family, dark by default, the logo's pixel face for titles. */
+@layer reset, cap;
+@import "@fontsource/press-start-2p/latin-400.css";
+@import "capsomer/tokens.css";
+@import "capsomer/family-mint.css" layer(cap.tokens);
+@import "capsomer/site-indgamers.css";
+@import "capsomer/fonts.css";
+@import "capsomer/base.css";
+@import "capsomer/prose.css";
+@import "capsomer/prose-blocks.css";
+@import "capsomer/site-header-frame.css";
+@import "capsomer/dialog.css";
+@import "capsomer/popover.css";
+@import "capsomer/theme-switch.css";
+@import "capsomer/icons.css";
+@import "capsomer/layout.css";
+@import "capsomer/utilities.css";
+@import "capsomer/button.css";
+@import "capsomer/card.css";
+@import "capsomer/hero.css";
+@import "capsomer/entry-list.css";
+@import "capsomer/empty.css";
+@import "capsomer/error-page.css";
+@import "capsomer/site-footer.css";
+
+@layer reset {
+  :where(h1, h2, h3, p, ul, ol) {
+    margin: 0;
+  }
+}
+body {
+  --text-size: var(--fs-page);
+  overflow-x: hidden;
+}
+
+/* PIXEL ART: every sprite is an SVG one unit per pixel, scaled by its width; the page paints its three inks. */
+.ig-px {
+  display: block;
+  block-size: auto;
+}
+.ig-px-ink {
+  fill: var(--text);
+}
+.ig-px-mint {
+  fill: var(--accent);
+}
+.ig-px-shade {
+  fill: var(--muted);
+}
+
+/* THE NAME, in the logo's face: brackets mint, letters the text color. Stacked, the second line is scaled so its six
+   letters are as wide as the first line's seven, less the pixel pulled in at each bracket. */
+.ig-wordmark {
+  font-family: var(--display);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.ig-wordmark-bracket {
+  color: var(--accent);
+}
+.ig-wordmark[data-stacked] {
+  display: inline-grid;
+  row-gap: 0.35em;
+  line-height: 1;
+  & .ig-wordmark-line:last-child {
+    font-size: 1.1667em;
+  }
+}
+
+/* HEADER: the controller beside the name. */
+.ig-logo {
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+}
+.ig-logo-mark {
+  inline-size: 2.25rem;
+}
+
+/* HOME */
+.cap-hero {
+  --hero-face: var(--display);
+  --hero-title: clamp(1.5rem, 0.6rem + 4.4vw, 3.25rem);
+  --hero-title-weight: var(--weight-regular);
+  --hero-title-tracking: 0;
+  padding-block: var(--space-9) var(--space-7);
+  align-items: center;
+}
+.ig-hero-art {
+  inline-size: min(100%, 30rem);
+  margin-inline: auto;
+}
+.ig-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6) var(--space-7);
+  margin: 0;
+  padding: var(--space-6) var(--page-gutter);
+  list-style: none;
+  background: var(--raised);
+  border-block: var(--line-w) solid var(--line);
+  & li {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+  & .ig-px {
+    block-size: 2.5rem;
+    inline-size: auto;
+  }
+}
+
+/* PAGES AND SECTIONS */
+.ig-page,
+.ig-section {
+  padding-block: var(--space-8);
+}
+.ig-page > * + *,
+.ig-section > * + * {
+  margin-block-start: var(--space-5);
+}
+.ig-title,
+.ig-heading {
+  font-family: var(--display);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-loose);
+  letter-spacing: 0;
+}
+.ig-title {
+  font-size: clamp(1.125rem, 0.8rem + 1.6vw, 1.75rem);
+}
+.ig-heading {
+  font-size: var(--fs-lead);
+  color: var(--accent-text);
+}
+.ig-statement {
+  max-inline-size: 65ch;
+  & :is(h2, ul) {
+    margin-block-start: var(--space-6);
+  }
+  & p + p {
+    margin-block-start: var(--space-4);
+  }
+}
+
+/* GAMES: cards under each game's own sprite. */
+.ig-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.ig-game {
+  display: grid;
+  gap: var(--space-3);
+  block-size: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.ig-game-mark {
+  block-size: 4rem;
+  inline-size: auto;
+}
+.ig-game-name {
+  font-size: var(--title-5);
+  font-weight: var(--weight-heading);
+}
+.ig-game-status {
+  font: var(--weight-medium) var(--fs-label) / var(--leading-loose) var(--mono);
+  color: var(--accent-text);
+}
+.ig-game-summary {
+  color: var(--muted);
+}
+
+/* ONE POST OR GAME */
+.ig-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  & > div > * + * {
+    margin-block-start: var(--space-3);
+  }
+}
+.ig-entry-mark {
+  block-size: 5rem;
+  inline-size: auto;
+}
+.ig-entry-facts {
+  color: var(--muted);
+}
+
+/* FOOTER */
+@media (width < 820px) {
+  .ig-footer {
+    flex-direction: column-reverse;
+    gap: var(--space-4);
+    text-align: center;
+  }
+}

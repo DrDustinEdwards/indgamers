@@ -1,0 +1,11 @@
+{
+  "note": "sha256 of each migration. devkit-migrations compares against this. Adding a migration means adding its hash in the same commit.",
+  "expand_only_after": "0004_newsletter.sql",
+  "sha256": {
+    "0000_entries.sql": "348d9893aa81ab3e0a6d3e12cac586d4fecae0aab525c94382035d5efb9145fa",
+    "0001_media.sql": "65db9b59bdeaabfb69db31c4c024c328110991e12211d0cb3a82476334b5f5e6",
+    "0002_site_api_store.sql": "3dd8dc7b8fe4f71e87d8bca356eef879029cfeb38fa8654f6dc369d40df13f22",
+    "0003_ops.sql": "3cf9d719de396e0763cfd251363aed9d971e61ef062de81d39af909966fd4480",
+    "0004_newsletter.sql": "548cde325d1800f9465d7328fc06acc61ce2d0e229a409e4d395c77d190396fa"
+  }
+}
