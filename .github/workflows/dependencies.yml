@@ -1,0 +1,22 @@
+name: dependencies
+
+# The caller a repository keeps. Replace the sha with the devkit commit that holds the reviewed dependencies.yml, and keep it
+# a full sha: scripts/check-callers.mjs fails on anything else. The daily run is what finds an advisory published after a
+# merge. Exceptions go in osv-scanner.toml at the repository root, each with its reason.
+
+# The daily run alone: pr.yml scans every pull request (checks.yml), and a push run only listed what the daily run lists
+# (devkit README, "No second run on main").
+on:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  dependencies:
+    uses: DrDustinEdwards/devkit/.github/workflows/dependencies.yml@272c51ee3b95763319eb39d5928a72df66972186 # v0.74.3

@@ -1,0 +1,17 @@
+.DS_Store
+.env
+/node_modules/
+*.tsbuildinfo
+
+# React Router
+/.react-router/
+/build/
+
+# Cloudflare: wrangler.jsonc holds the D1 id; only the .example is committed (public repo).
+wrangler.jsonc
+.wrangler
+.dev.vars*
+worker-configuration.d.ts
+
+!.dev.vars.example
+.claude/settings.local.json

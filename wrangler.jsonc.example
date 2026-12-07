@@ -1,0 +1,61 @@
+// Copy to wrangler.jsonc (gitignored: this repository is public) and put the D1 database's id in place
+// of <D1_DATABASE_ID>. CI's deploy job writes it the same way from the repository variable D1_DATABASE_ID.
+// Secrets are set with `wrangler secret put`, never here: CARREL_SITE_KEY (Carrel's key for this site), ANTHROPIC_API_KEY (the
+// media suggestions, straight at Anthropic), SUBSCRIBE_LINK_KEY (64 hex characters, `openssl rand -hex 32`: signs the mailing
+// list's confirmation links) and, optionally, OPERATOR_TOKEN (the bearer Capsid Admin calls /api/operator with).
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "indgamers",
+	"main": "./workers/app.ts",
+	"compatibility_date": "2026-10-19",
+	"compatibility_flags": ["nodejs_compat", "enable_request_signal"],
+	"observability": {
+		"enabled": true,
+		// Every invocation's logs are kept: the site's traffic is far under Workers Logs' daily cap.
+		"logs": { "enabled": true, "head_sampling_rate": 1 }
+	},
+	"upload_source_maps": true,
+	// The deployed version's id and time: /health's cron check holds a job's "never ran" warning until its first window
+	// since the deploy has passed.
+	"version_metadata": { "binding": "CF_VERSION_METADATA" },
+	// The page's edge cache (workers/app.ts). The default export is the GATEWAY, cache disabled, so it runs on every
+	// request (the CSP report receiver, /media and Carrel's API). It calls the Renderer through ctx.exports with the path
+	// as the cache key, and the Renderer's responses are stored. Only a response a route marks shared
+	// (site-runtime ./edge-cache, publicPageHeaders) is kept; the rest are sent no-store. Carrel's writes purge the tag. No
+	// `cross_version_cache`, so the Worker version stays in the key and every deploy starts cold.
+	"cache": { "enabled": true },
+	"exports": {
+		"default": { "type": "worker", "cache": { "enabled": false } },
+		"Renderer": { "type": "worker", "cache": { "enabled": true } }
+	},
+	// The devlog posts and game pages Carrel writes, the media library's rows and the mailing list.
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "indgamers", "database_id": "<D1_DATABASE_ID>", "migrations_dir": "drizzle" }
+	],
+	// BACKUPS: nightly D1 dumps, and copies of the media files under files/media/ (d1-dump, app/lib/backup.server.ts).
+	// MEDIA: the media library Carrel uploads to (app/lib/media), each file under uploads/ and served at /media/<key>, with
+	// the earlier bytes of a replaced or turned file under history/, which is never served. Both buckets must exist before
+	// the deploy that names them.
+	"r2_buckets": [
+		{ "binding": "BACKUPS", "bucket_name": "indgamers-backups" },
+		{ "binding": "MEDIA", "bucket_name": "indgamers-media" }
+	],
+	// The mailing list's confirmation mail (app/lib/newsletter.server.ts), from news@indgamers.com through Cloudflare Email
+	// Sending. The domain must be onboarded for sending before the first deploy that names the binding.
+	"send_email": [{ "name": "SEND_EMAIL" }],
+	// Cloudflare Images: each library picture's sizes for the page (site-runtime ./image, /media/<key>?w=), and the
+	// turns, mirrors and shrinks an editor asks for in Carrel. Carries no id.
+	"images": { "binding": "IMAGES" },
+	// namespace_id is this site's own: sites sharing one share counters.
+	"ratelimits": [
+		// CSP violation reports (/csp-report), per address. Loose, because a page tripping ten rules sends ten.
+		{ "name": "CSP_REPORT_RATE_LIMIT", "namespace_id": "7601", "simple": { "limit": 60, "period": 60 } }
+	],
+	// Per-key rate limits for the operator API (/api/operator, site-runtime ./operator) and Carrel's site API: site-runtime's RateLimiter,
+	// exported from workers/app.ts, one SQLite-backed instance per key.
+	"durable_objects": { "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }],
+	// Every minute: site-api's maintenance (failed publish hooks run again). 03:37 UTC nightly: the D1 dump, the media
+	// files backup and the 404 prune (app/lib/cron.server.ts).
+	"triggers": { "crons": ["* * * * *", "37 3 * * *"] }
+}
