@@ -2,6 +2,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import type { ServerBuild } from "react-router";
 import { siteApiStep } from "@dustinedwards/site-api";
+import { d1SiteApiStore, tombstoned } from "@dustinedwards/site-api/store";
 import { standardFiles } from "@drdustinedwards/site-helpers/files";
 import { markdownCopies } from "@drdustinedwards/site-helpers/markdown-copy";
 import { mediaStep } from "@dustinedwards/site-runtime/site-kit";
@@ -53,6 +54,9 @@ const site = defineSite<Env>({
     siteApiStep(async (env, kit) => carrelApi(env, kit.url.origin, await kit.stylesheets())),
   ],
   preloads: FONT_PRELOADS,
+  // A post or game Carrel removed answers 410, not 404, so a webmention receiver drops it.
+  onNotFound: (response, request, env) =>
+    tombstoned(response, new URL(request.url).pathname, d1SiteApiStore(env.DB)),
   // Every HTML page leaves with no-transform, so the edge edits none and each keeps its ETag; the page writes the
   // Web Analytics beacon and the Search for Agents lines itself (app/root.tsx).
   untransformedPages: true,
