@@ -24,14 +24,16 @@ export function EntryPage({ entry }: { entry: Entry }) {
         <EntryMark entry={entry} className="ig-entry-mark" />
         <div>
           <h1 className="ig-title">{entry.title}</h1>
-          <p className="ig-entry-facts">
-            {game ? entry.status : <When at={entry.publishedAt} />}
-            {!game && entry.updatedAt.slice(0, 10) > entry.publishedAt.slice(0, 10) && (
-              <>
-                , updated <When at={entry.updatedAt} />
-              </>
-            )}
-          </p>
+          {(!game || entry.status) && (
+            <p className="ig-entry-facts">
+              {game ? entry.status : <When at={entry.publishedAt} />}
+              {!game && entry.updatedAt.slice(0, 10) > entry.publishedAt.slice(0, 10) && (
+                <>
+                  , updated <When at={entry.updatedAt} />
+                </>
+              )}
+            </p>
+          )}
           {game && entry.playUrl && (
             <p>
               <a className="cap-btn" data-variant="primary" href={entry.playUrl}>

@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report it privately on GitHub: open this repository's Security tab and choose Report a vulnerability. Or email hello@indgamers.com with what you found, the version or commit, and steps to reproduce it. Please do not open a public issue for a vulnerability. The same contact is published at https://indgamers.com/.well-known/security.txt (RFC 9116).
+Email hello@indgamers.com with what you found, the version or commit, and steps to reproduce it. Please do not post a vulnerability publicly. The same contact is published at https://indgamers.com/.well-known/security.txt (RFC 9116).
 
 ## Supported versions
 

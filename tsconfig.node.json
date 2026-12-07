@@ -4,8 +4,6 @@
     "vite.config.ts",
     "react-router.config.ts",
     "test/**/*",
-    "app/lib/source.ts",
-    "app/lib/rows.ts",
     "workers/header-set.ts",
     "scripts/**/*"
   ],

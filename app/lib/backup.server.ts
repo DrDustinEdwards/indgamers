@@ -1,11 +1,22 @@
-// Nightly D1 dump and MEDIA files into BACKUPS. `entries` must dump exactly its live row count, or the dump stays
-// unmarked and /health's backup age warns.
-import { createSiteBackup } from "@dustinedwards/d1-dump";
+// Nightly D1 dump and MEDIA files into BACKUPS. `entries` is not `counted`: d1-dump refuses a dump whose every counted
+// table is empty, and this site starts with no entries, so the mailing list's dump would never be marked complete.
+// `entriesProblems` guards the same loss, an entries table emptied while its history is not.
+import { createSiteBackup, type DumpResult } from "@dustinedwards/d1-dump";
+
+const rowsOf = (dump: DumpResult, table: string) =>
+  dump.tables.find((t) => t.name === table)?.rows ?? 0;
+
+/** A delete removes an entry with its history, so history without any entry means the entries went some other way. */
+function entriesProblems(dump: DumpResult): string[] {
+  return rowsOf(dump, "entries") === 0 && rowsOf(dump, "entry_revisions") > 0
+    ? ["entries dumped empty while entry_revisions holds history"]
+    : [];
+}
 
 export const backup = createSiteBackup<Env>({
   dump: {
-    required: ["entry_revisions"],
-    counted: ["entries"],
+    required: ["entries", "entry_revisions", "subscribers"],
+    check: entriesProblems,
     exclude: ["preview_links"],
     credentials: {
       allow: {

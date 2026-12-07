@@ -1,6 +1,6 @@
 import { useLoaderData } from "react-router";
 import { Hero } from "capsomer/react/hero";
-import { jsonLd, organization, website } from "@drdustinedwards/site-helpers/schema";
+import { jsonLd, website } from "@drdustinedwards/site-helpers/schema";
 import { getEnv } from "@dustinedwards/site-runtime/context";
 import { publicPageHeaders } from "@dustinedwards/site-runtime/edge-cache";
 import type { Route } from "./+types/home";
@@ -11,10 +11,11 @@ import { listEntries } from "~/lib/content.server";
 import {
   pageHead,
   ROBLOX_GROUP_URL,
+  SITE_ALTERNATE_NAMES,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
-  titled,
+  studio,
 } from "~/lib/site";
 import { SubscribeForm } from "./subscribe";
 
@@ -36,20 +37,21 @@ export async function loader({ context }: Route.LoaderArgs) {
 export const meta: Route.MetaFunction = () => [
   ...pageHead({
     path: "/",
-    title: titled("Independent game studio"),
+    title: `${SITE_NAME} | Independent game studio`,
     description: HOME_DESCRIPTION,
   }),
-  jsonLd(
-    website({
+  jsonLd({
+    ...website({
       origin: SITE_URL,
       name: SITE_NAME,
       description: HOME_DESCRIPTION,
-      publisher: organization({ name: SITE_NAME, url: SITE_URL, sameAs: [ROBLOX_GROUP_URL] }),
+      publisher: studio(),
     }),
-  ),
+    alternateName: SITE_ALTERNATE_NAMES,
+  }),
 ];
 
-const HOME_DESCRIPTION = `${SITE_NAME} is an independent game studio. Join for news, updates and playtests.`;
+const HOME_DESCRIPTION = `${SITE_NAME}, also written Indie Gamers and IndGamers, is an independent game studio. Join for news, updates and playtests.`;
 
 export default function Home() {
   const { games, posts } = useLoaderData<typeof loader>();
