@@ -1,6 +1,6 @@
 // /health: site-runtime's standard answer. 503 only when D1 does not answer, since no page renders without it.
 import { getEnv } from "@dustinedwards/site-runtime/context";
-import { standardHealth } from "@dustinedwards/site-runtime/site-kit";
+import { standardHealth } from "@dustinedwards/site-runtime/health";
 import type { Route } from "./+types/health";
 import { backup } from "~/lib/backup.server";
 import { allCronJobs } from "~/lib/cron.server";
