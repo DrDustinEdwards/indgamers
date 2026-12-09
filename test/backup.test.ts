@@ -14,6 +14,20 @@ function bucket() {
     put: async (key: string, value: string | Uint8Array) => {
       objects.set(key, typeof value === "string" ? value : new TextDecoder().decode(value));
     },
+    createMultipartUpload: async (key: string) => {
+      const parts: Uint8Array[] = [];
+      return {
+        uploadPart: async (partNumber: number, value: Uint8Array) => {
+          parts[partNumber - 1] = value;
+          return { partNumber, etag: `part-${partNumber}` };
+        },
+        complete: async () => {
+          const decoder = new TextDecoder();
+          objects.set(key, parts.map((part) => decoder.decode(part, { stream: true })).join(""));
+        },
+        abort: async () => {},
+      };
+    },
     get: async (key: string) => {
       const text = objects.get(key);
       return text === undefined ? null : { text: async () => text };
