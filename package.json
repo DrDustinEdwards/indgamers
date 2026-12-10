@@ -25,7 +25,7 @@
     "@dustinedwards/site-api": "github:DrDustinEdwards/site-api#v0.55.0",
     "@dustinedwards/site-runtime": "github:DrDustinEdwards/site-runtime#v0.196.0",
     "@fontsource/press-start-2p": "5.3.1",
-    "capsomer": "github:DrDustinEdwards/capsomer#v0.169.0",
+    "capsomer": "github:DrDustinEdwards/capsomer#v0.171.1",
     "drizzle-orm": "0.45.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
