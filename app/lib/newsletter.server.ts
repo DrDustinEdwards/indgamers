@@ -4,7 +4,11 @@
 import { readForm } from "@dustinedwards/site-runtime/body";
 import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@dustinedwards/site-runtime/business";
 import { isEmail, sendEmail } from "@dustinedwards/site-runtime/email";
-import { newsletter, type Confirmation } from "@dustinedwards/site-runtime/newsletter";
+import {
+  newsletter,
+  newsletterPages,
+  type Confirmation,
+} from "@dustinedwards/site-runtime/newsletter";
 import {
   drizzleSubscriberStore,
   unsubscribeFlow,
@@ -98,25 +102,9 @@ export async function signup(env: Env, request: Request, now = new Date()): Prom
   return { state: { ok: true }, status: 200 };
 }
 
-/** Read only: the confirm page's GET, since mail scanners open every link. */
-export function checkConfirmation(env: Env, token: string | null, now = new Date()) {
-  return list(env).check(token, now);
-}
-
-export function confirmSubscription(env: Env, token: string | null, now = new Date()) {
-  return list(env).confirm(token, now);
-}
-
-const unsubscribing = (env: Env) => unsubscribeFlow(getDb(env), subscribers, store(env));
-
-/** Read only: the unsubscribe page's GET, since mail scanners open every link. */
-export const checkUnsubscribe = (env: Env, token: string | null) => unsubscribing(env).check(token);
-
-export const unsubscribe = (env: Env, token: string | null, now = new Date()) =>
-  unsubscribing(env).unsubscribe(token, now);
-
-/** The `token` field of a confirm or unsubscribe button's POST, or null when there is none or the form cannot be read. */
-export async function formToken(request: Request): Promise<string | null> {
-  const form = await readForm(request, FORM_BYTES).catch(() => null);
-  return String(form?.get("token") ?? "") || null;
-}
+/** The two link pages' loaders and actions (site-runtime's ./newsletter). */
+export const listPages = newsletterPages({
+  list,
+  unsubscribing: (env: Env) => unsubscribeFlow(getDb(env), subscribers, store(env)),
+  formBytes: FORM_BYTES,
+});

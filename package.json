@@ -1,5 +1,6 @@
 {
   "name": "indgamers",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,12 +21,12 @@
     "format:check": "oxfmt --check"
   },
   "dependencies": {
-    "@drdustinedwards/site-helpers": "github:DrDustinEdwards/prelum#v0.71.2",
-    "@dustinedwards/d1-dump": "github:DrDustinEdwards/d1-dump#v0.20.0",
-    "@dustinedwards/site-api": "github:DrDustinEdwards/site-api#v0.55.0",
-    "@dustinedwards/site-runtime": "github:DrDustinEdwards/site-runtime#v0.197.0",
+    "@drdustinedwards/site-helpers": "github:DrDustinEdwards/prelum#v1.0.0",
+    "@dustinedwards/d1-dump": "github:DrDustinEdwards/d1-dump#v1.0.0",
+    "@dustinedwards/site-api": "github:DrDustinEdwards/site-api#v1.0.0",
+    "@dustinedwards/site-runtime": "github:DrDustinEdwards/site-runtime#v1.0.0",
     "@fontsource/press-start-2p": "5.3.1",
-    "capsomer": "github:DrDustinEdwards/capsomer#v0.173.0",
+    "capsomer": "github:DrDustinEdwards/capsomer#v1.0.0",
     "drizzle-orm": "0.45.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -43,7 +44,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.1",
-    "@dustinedwards/devkit": "github:DrDustinEdwards/devkit#v0.75.1",
+    "@dustinedwards/devkit": "github:DrDustinEdwards/devkit#v1.0.0",
     "@react-router/dev": "8.5.3",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",

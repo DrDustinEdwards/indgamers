@@ -5,8 +5,29 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeD1, migratedDb, site } from "./site.ts";
 
-const { checkConfirmation, checkUnsubscribe, confirmSubscription, signup, unsubscribe } =
-  await site("lib/newsletter.server.ts");
+const { listPages, signup } = await site("lib/newsletter.server.ts");
+
+type Env = Record<string, unknown>;
+
+/** A mailed link opened (GET), and its button pressed (POST with the token in the form). */
+const link = (path: string, token: string | null) =>
+  new Request(
+    `https://indgamers.com${path}${token === null ? "" : `?token=${encodeURIComponent(token)}`}`,
+  );
+const button = (path: string, token: string | null) =>
+  new Request(`https://indgamers.com${path}`, {
+    method: "POST",
+    body: new URLSearchParams(token === null ? {} : { token }),
+  });
+
+const checkConfirmation = (env: Env, token: string | null, now?: Date) =>
+  listPages.confirmLoader(env, link("/subscribe/confirm", token), now);
+const confirmSubscription = (env: Env, token: string | null, now?: Date) =>
+  listPages.confirmAction(env, button("/subscribe/confirm", token), now);
+const checkUnsubscribe = (env: Env, token: string | null) =>
+  listPages.unsubscribeLoader(env, link("/unsubscribe", token));
+const unsubscribe = (env: Env, token: string | null, now?: Date) =>
+  listPages.unsubscribeAction(env, button("/unsubscribe", token), now);
 
 type Sent = { to: string; from: { email: string; name: string }; subject: string; text: string };
 
@@ -60,6 +81,7 @@ test("a signup subscribes no one until the mailed link is confirmed, which works
   assert.deepEqual(await checkConfirmation(env, token, now), {
     status: "confirm",
     email: "ada@example.com",
+    token,
   });
   assert.equal(rows()[0].confirmed_at, null);
   assert.deepEqual(await confirmSubscription(env, token, now), {
@@ -202,6 +224,17 @@ test("an unsubscribe link needs one confirmed click, is repeatable, and a signup
     status: "already",
     email: "ada@example.com",
   });
+  // RFC 8058 one-click: a mail client posts to the link itself, the token in the query string and nothing in the form.
+  assert.deepEqual(
+    await listPages.unsubscribeAction(
+      env,
+      new Request(`https://indgamers.com/unsubscribe?token=${unsubscribeToken}`, {
+        method: "POST",
+      }),
+      now,
+    ),
+    { status: "already", email: "ada@example.com" },
+  );
 
   // A new signup mails a link but stays unsubscribed until that link is confirmed.
   const later = new Date(now.getTime() + 11 * MINUTES);
