@@ -5,7 +5,7 @@ import { getEnv } from "@dustinedwards/site-runtime/context";
 import { PRIVATE_PAGE_HEADERS } from "@dustinedwards/site-runtime/edge-cache";
 import { Link } from "capsomer/react/link";
 import { ListLinkPage } from "~/components/ListLinkPage";
-import { checkUnsubscribe, formToken, unsubscribe } from "~/lib/newsletter.server";
+import { listPages } from "~/lib/newsletter.server";
 import { pageHead } from "~/lib/site";
 import type { Route } from "./+types/unsubscribe";
 
@@ -21,13 +21,11 @@ export const meta: Route.MetaFunction = () =>
   });
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  return checkUnsubscribe(getEnv(context), new URL(request.url).searchParams.get("token"));
+  return listPages.unsubscribeLoader(getEnv(context), request);
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
-  // RFC 8058 one-click: the token can arrive in the POST body or the query string.
-  const token = new URL(request.url).searchParams.get("token") || (await formToken(request));
-  return unsubscribe(getEnv(context), token);
+  return listPages.unsubscribeAction(getEnv(context), request);
 }
 
 const TITLES = {

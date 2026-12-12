@@ -4,12 +4,7 @@ import { getEnv } from "@dustinedwards/site-runtime/context";
 import { PRIVATE_PAGE_HEADERS } from "@dustinedwards/site-runtime/edge-cache";
 import { Link } from "capsomer/react/link";
 import { ListLinkPage } from "~/components/ListLinkPage";
-import {
-  checkConfirmation,
-  confirmSubscription,
-  formToken,
-  type Confirmation,
-} from "~/lib/newsletter.server";
+import { listPages, type Confirmation } from "~/lib/newsletter.server";
 import { pageHead } from "~/lib/site";
 import type { Route } from "./+types/subscribe.confirm";
 
@@ -27,13 +22,11 @@ export const meta: Route.MetaFunction = () =>
   });
 
 export async function loader({ request, context }: Route.LoaderArgs): Promise<Result> {
-  const token = new URL(request.url).searchParams.get("token");
-  const result = await checkConfirmation(getEnv(context), token);
-  return result.status === "confirm" && token ? { ...result, token } : result;
+  return listPages.confirmLoader(getEnv(context), request);
 }
 
 export async function action({ request, context }: Route.ActionArgs): Promise<Result> {
-  return confirmSubscription(getEnv(context), await formToken(request));
+  return listPages.confirmAction(getEnv(context), request);
 }
 
 const TITLES: Record<Result["status"], string> = {
