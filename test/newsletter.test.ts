@@ -224,6 +224,17 @@ test("an unsubscribe link needs one confirmed click, is repeatable, and a signup
     status: "already",
     email: "ada@example.com",
   });
+  // RFC 8058 one-click: a mail client posts to the link itself, the token in the query string and nothing in the form.
+  assert.deepEqual(
+    await listPages.unsubscribeAction(
+      env,
+      new Request(`https://indgamers.com/unsubscribe?token=${unsubscribeToken}`, {
+        method: "POST",
+      }),
+      now,
+    ),
+    { status: "already", email: "ada@example.com" },
+  );
 
   // A new signup mails a link but stays unsubscribed until that link is confirmed.
   const later = new Date(now.getTime() + 11 * MINUTES);
