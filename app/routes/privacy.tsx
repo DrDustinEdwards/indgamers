@@ -60,9 +60,7 @@ const policy = privacyPolicy({
       ],
     },
   ],
-  choices: [
-    `To have your address deleted, write to [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL}).`,
-  ],
+  choices: [`To have your address deleted, write to [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL}).`],
   retention: [
     "Your email address and the dates on it: until you ask to have it deleted. After you unsubscribe the address stays, marked as left, so no one can add it again without your confirmation.",
   ],
