@@ -29,7 +29,7 @@ export const ACCESSIBILITY_REVIEWED = "2026-12-06";
 export const PAGES_REVIEWED = "2026-12-07";
 
 export const PRIVACY_PATH = "/privacy";
-export const PRIVACY_REVIEWED = "2026-12-07";
+export const PRIVACY_REVIEWED = "2026-12-12";
 
 export const DEVLOG_FEED_PATH = "/devlog/feed.xml";
 
