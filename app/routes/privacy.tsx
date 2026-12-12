@@ -1,5 +1,7 @@
+import { privacyPolicy } from "@drdustinedwards/site-helpers/privacy";
 import { publicPageHeaders } from "@dustinedwards/site-runtime/edge-cache";
 import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@dustinedwards/site-runtime/business";
+import { LegalDoc } from "capsomer/react/legal-doc";
 import type { Route } from "./+types/privacy";
 import {
   CONTACT_EMAIL,
@@ -10,7 +12,7 @@ import {
   titled,
 } from "~/lib/site";
 
-// What the site stores or sends, as the code does it.
+// The network's one privacy page (Prelum's privacyPolicy) with this site's facts.
 
 export const headers = () => publicPageHeaders();
 
@@ -21,67 +23,55 @@ export const meta: Route.MetaFunction = () =>
     description: `What ${SITE_NAME}'s site stores and sends.`,
   });
 
+const policy = privacyPolicy({
+  site: SITE_NAME,
+  host: "indgamers.com",
+  email: CONTACT_EMAIL,
+  updated: PRIVACY_REVIEWED,
+  operator: BUSINESS_NAME,
+  address: BUSINESS_ADDRESS,
+  // wrangler.jsonc.example: logs on, traces off.
+  traces: 0,
+  features: [
+    {
+      id: "mailing-list",
+      title: "The mailing list",
+      blocks: [
+        [
+          "When you join, the site stores your email address, the time you asked, the time you confirmed, and a random code that makes your unsubscribe link work.",
+          "The site sends one confirmation email to the address you typed. The link in it works once and expires after 7 days.",
+          "When you unsubscribe, the site keeps your address and the time you left, so a later signup by someone else cannot put you back on the list.",
+          "The form counts posts from each network address for one minute to stop abuse. That count is not stored with your email address.",
+        ],
+      ],
+    },
+    {
+      id: "email",
+      title: "Writing to the studio",
+      blocks: [
+        `Mail to the studio's addresses, ${CONTACT_EMAIL} among them, passes through Cloudflare Email Routing to ${BUSINESS_NAME}'s inbox.`,
+      ],
+    },
+    {
+      id: "roblox",
+      title: "Games on Roblox",
+      blocks: [
+        "Games on Roblox are played on Roblox, under Roblox's own privacy policy. This site gets nothing from your Roblox account.",
+      ],
+    },
+  ],
+  choices: [
+    `To have your address deleted, write to [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL}).`,
+  ],
+  retention: [
+    "Your email address and the dates on it: until you ask to have it deleted. After you unsubscribe the address stays, marked as left, so no one can add it again without your confirmation.",
+  ],
+});
+
 export default function Privacy() {
   return (
     <section className="cap-page ig-page">
-      <h1 className="ig-title">Privacy</h1>
-      <div className="ig-statement">
-        <p>
-          {SITE_NAME} is run by {BUSINESS_NAME}, {BUSINESS_ADDRESS}. This site has no accounts, ads
-          or cookies.
-        </p>
-        <h2>The mailing list</h2>
-        <ul>
-          <li>
-            When you join, the site stores your email address, the time you asked, the time you
-            confirmed, and a random code that makes your unsubscribe link work.
-          </li>
-          <li>
-            The site sends one confirmation email to the address you typed, through Cloudflare. The
-            link in it works once and expires after 7 days.
-          </li>
-          <li>
-            When you unsubscribe, the site keeps your address and the time you left, so a later
-            signup by someone else cannot put you back on the list.
-          </li>
-          <li>
-            The form counts posts from each network address for one minute to stop abuse. That count
-            is not stored with your email address.
-          </li>
-          <li>
-            To have your address deleted, write to{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-          </li>
-        </ul>
-        <h2>Everything else</h2>
-        <ul>
-          <li>
-            Cloudflare serves the site and counts page views with Cloudflare Web Analytics, which
-            sets no cookie and does not follow visitors from site to site.
-          </li>
-          <li>
-            The light and dark button saves your choice in your browser's local storage. It never
-            leaves your device.
-          </li>
-          <li>
-            A page that does not exist is counted by its address, the site it came from and the day.
-            The search part of the address is not kept.
-          </li>
-          <li>
-            The site's database, the mailing list included, is backed up every night to storage only{" "}
-            {BUSINESS_NAME} can read.
-          </li>
-          <li>
-            Mail to the studio's addresses, hello@indgamers.com among them, passes through
-            Cloudflare Email Routing to {BUSINESS_NAME}'s inbox.
-          </li>
-          <li>
-            Games on Roblox are played on Roblox, under Roblox's own privacy policy. This site gets
-            nothing from your Roblox account.
-          </li>
-        </ul>
-        <p>Last reviewed {PRIVACY_REVIEWED}.</p>
-      </div>
+      <LegalDoc title={policy.title} updated={policy.updated} sections={policy.sections} />
     </section>
   );
 }
