@@ -16,7 +16,9 @@
 	"observability": {
 		"enabled": true,
 		// Every invocation's logs are kept: the site's traffic is far under Workers Logs' daily cap.
-		"logs": { "enabled": true, "head_sampling_rate": 1 }
+		"logs": { "enabled": true, "head_sampling_rate": 1 },
+		// Traces at 10%, as the other sites: they show which colo answers each D1 query, which placement is tuned by.
+		"traces": { "enabled": true, "head_sampling_rate": 0.1 }
 	},
 	"upload_source_maps": true,
 	// The deployed version's id and time: /health's cron check holds a job's "never ran" warning until its first window
