@@ -9,6 +9,10 @@
 	"main": "./workers/app.ts",
 	"compatibility_date": "2026-10-19",
 	"compatibility_flags": ["nodejs_compat", "enable_request_signal"],
+	// Run the gateway next to D1 (primary in ENAM). A page or API call waits on D1 round trips, each a few ms
+	// from there instead of tens of ms or more from the visitor's colo. Static assets and stored pages are still served
+	// from the visitor's colo; the Renderer and the cron read the nearest copy instead (site-runtime ./d1-session).
+	"placement": { "region": "aws:us-east-1" },
 	"observability": {
 		"enabled": true,
 		// Every invocation's logs are kept: the site's traffic is far under Workers Logs' daily cap.
