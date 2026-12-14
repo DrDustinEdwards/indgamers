@@ -46,7 +46,7 @@
     "@cloudflare/vite-plugin": "1.72.1",
     "@dustinedwards/devkit": "github:DrDustinEdwards/devkit#v1.0.0",
     "@react-router/dev": "8.5.4",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "hast-util-to-mdast": "10.1.4",
@@ -59,7 +59,7 @@
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "wrangler": "4.171.0"
   },
   "engines": {
