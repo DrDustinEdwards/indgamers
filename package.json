@@ -43,7 +43,7 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.2",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@dustinedwards/devkit": "github:DrDustinEdwards/devkit#v1.0.0",
     "@react-router/dev": "8.5.4",
     "@types/node": "26.6.12",
