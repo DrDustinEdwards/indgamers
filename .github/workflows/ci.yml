@@ -84,6 +84,7 @@ jobs:
         echo "home page answered $code";
         if [ "$code" = 200 ]; then exit 0; elif [ "$code" = 000 ]; then exit 3; else exit 1; fi
       pre-deploy: >-
+        test -n '${{ vars.D1_DATABASE_ID }}' &&
         npx devkit-migrations drizzle --apply indgamers --cf &&
         INDGAMERS_D1_DATABASE_ID='${{ vars.D1_DATABASE_ID }}' npm run build
       # No gradual rollout (devkit D4): Cloudflare does not offer it for a Worker that declares Durable Objects in `exports`

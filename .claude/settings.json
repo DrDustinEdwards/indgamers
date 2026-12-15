@@ -61,7 +61,9 @@
       "Bash(npx cf d1 migrations apply*)",
       "Bash(cf d1 migrations apply*)",
       "Bash(npx cf d1 raw *DELETE*)",
-      "Bash(npx cf d1 raw *DROP*)"
+      "Bash(npx cf d1 raw *DROP*)",
+      "Bash(npx cf d1 query *DELETE*)",
+      "Bash(npx cf d1 query *DROP*)"
     ],
     "deny": ["Bash(rm -rf *)", "Read(**/.env*)", "Read(**/.dev.vars)"]
   }
