@@ -14,7 +14,7 @@ import {
   unsubscribeFlow,
 } from "@dustinedwards/site-runtime/newsletter-drizzle";
 import { ipKey, limit, mustStop } from "@dustinedwards/site-runtime/rate-limit";
-import { verifyTurnstile } from "@dustinedwards/site-runtime/turnstile";
+import { turnstileSiteKey, verifyTurnstile } from "@dustinedwards/site-runtime/turnstile";
 import { indgamers } from "@dustinedwards/site-runtime/sites";
 import { renderEmail, verification } from "capsomer/email";
 import { subscribers } from "~/db/newsletter";
@@ -64,10 +64,6 @@ function list(env: Env) {
     },
   });
 }
-
-/** The Turnstile site key when the bot check is on (both keys set), else null and the form shows no widget. */
-export const turnstileSiteKey = (env: Env) =>
-  env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY ? env.TURNSTILE_SITE_KEY : null;
 
 /** What the form shows (Capsomer's NewsletterSignup `state`) and the status the page answers with. */
 export type SignupAnswer = {

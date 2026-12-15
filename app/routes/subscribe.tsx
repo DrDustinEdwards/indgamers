@@ -9,7 +9,8 @@ import "capsomer/status.css";
 import "capsomer/banner.css";
 import "capsomer/form-status.css";
 import "capsomer/newsletter-signup.css";
-import { signup, turnstileSiteKey } from "~/lib/newsletter.server";
+import { turnstileSiteKey } from "@dustinedwards/site-runtime/turnstile";
+import { signup } from "~/lib/newsletter.server";
 import { pageHead } from "~/lib/site";
 import type { Route } from "./+types/subscribe";
 
