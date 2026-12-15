@@ -17,6 +17,7 @@ import {
   SITE_URL,
   studio,
 } from "~/lib/site";
+import { turnstileSiteKey } from "@dustinedwards/site-runtime/turnstile";
 import { SubscribeForm } from "./subscribe";
 
 /** How many devlog posts the home page lists before it links to the rest. */
@@ -31,7 +32,7 @@ export async function loader({ context }: Route.LoaderArgs) {
     listEntries(env, "game"),
     listEntries(env, "devlog", { limit: LATEST_POSTS }),
   ]);
-  return { games, posts };
+  return { games, posts, turnstileSiteKey: turnstileSiteKey(env) };
 }
 
 export const meta: Route.MetaFunction = () => [
@@ -54,7 +55,7 @@ export const meta: Route.MetaFunction = () => [
 const HOME_DESCRIPTION = `${SITE_NAME}, also written Indie Gamers and IndGamers, is an independent game studio. Join for news, updates and playtests.`;
 
 export default function Home() {
-  const { games, posts } = useLoaderData<typeof loader>();
+  const { games, posts, turnstileSiteKey: siteKey } = useLoaderData<typeof loader>();
   return (
     <>
       <div className="cap-page">
@@ -105,7 +106,7 @@ export default function Home() {
       )}
 
       <div className="cap-page ig-section">
-        <SubscribeForm compact />
+        <SubscribeForm compact turnstileSiteKey={siteKey} />
       </div>
     </>
   );

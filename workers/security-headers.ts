@@ -1,4 +1,5 @@
 import { themedPageSecurity } from "@dustinedwards/site-runtime/site-kit";
+import { TURNSTILE_ORIGIN } from "@dustinedwards/site-runtime/turnstile";
 import { THEME_SCRIPT } from "../app/lib/theme";
 import { SECURITY_HEADERS } from "./header-set";
 
@@ -6,4 +7,6 @@ import { SECURITY_HEADERS } from "./header-set";
 export const { withSecurityHeaders } = await themedPageSecurity({
   set: SECURITY_HEADERS,
   themeScript: THEME_SCRIPT,
+  // The mailing list form's bot check (Cloudflare Turnstile): its script and its challenge frame.
+  sources: { script: [TURNSTILE_ORIGIN], frame: [TURNSTILE_ORIGIN] },
 });

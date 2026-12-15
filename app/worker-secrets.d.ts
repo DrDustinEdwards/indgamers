@@ -11,6 +11,9 @@ interface Env {
   OPERATOR_TOKEN?: string;
   /** Hex HMAC key for the mailing list's confirmation links (site-runtime ./signed-token). Unset closes signup. */
   SUBSCRIBE_LINK_KEY?: string;
+  /** Cloudflare Turnstile's site key (public) and secret for the mailing list form. The bot check is on only when both are set. */
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
 
 declare module "virtual:islands" {
