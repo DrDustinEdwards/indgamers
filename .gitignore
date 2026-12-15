@@ -7,11 +7,10 @@
 /.react-router/
 /build/
 
-# Cloudflare: wrangler.jsonc holds the D1 id; only the .example is committed.
-wrangler.jsonc
+# Cloudflare: the build output carries the live D1 id, and the config reads it from the environment.
+.cloudflare/
 .wrangler
 .dev.vars*
-worker-configuration.d.ts
 
 !.dev.vars.example
 .claude/settings.local.json

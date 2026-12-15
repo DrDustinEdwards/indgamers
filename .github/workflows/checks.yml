@@ -40,4 +40,3 @@ jobs:
     with:
       review: true
       no-bloat-prepare: npx react-router typegen
-      deploy-prepare: cp wrangler.jsonc.example wrangler.jsonc && npm run build

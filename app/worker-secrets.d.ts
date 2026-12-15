@@ -1,4 +1,4 @@
-// Secrets set with `wrangler secret put` (and .dev.vars locally), never in wrangler.jsonc, so `wrangler types`
+// Secrets set with `cf workers secrets` (and .dev.vars locally), never in cloudflare.config.ts, so `cf workers types`
 // does not know them. Merged into the generated Env here.
 interface Env {
   /** "1" or "true" puts the site in maintenance: every path but /health answers the 503 page (site-runtime ./maintenance). Set in the dashboard. */

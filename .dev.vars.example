@@ -1,5 +1,5 @@
 # Local secrets for `npm run dev` (copy to .dev.vars, which is never committed).
-# Carrel's key for this site, 32 characters or more. Production: wrangler secret put CARREL_SITE_KEY
+# Carrel's key for this site, 32 characters or more. Production: cf workers secrets (CARREL_SITE_KEY)
 CARREL_SITE_KEY=sample-local-key-at-least-32-characters-long
-# Signs the mailing list confirmation links: 64 hex characters (openssl rand -hex 32). Production: wrangler secret put SUBSCRIBE_LINK_KEY
+# Signs the mailing list confirmation links: 64 hex characters (openssl rand -hex 32). Production: cf workers secrets (SUBSCRIBE_LINK_KEY)
 SUBSCRIBE_LINK_KEY=0000000000000000000000000000000000000000000000000000000000000000

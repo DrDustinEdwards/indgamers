@@ -1,4 +1,4 @@
-// The scheduled jobs, keyed by the cron that fires them (wrangler.jsonc triggers.crons): site-runtime's standard set,
+// The scheduled jobs, keyed by the cron that fires them (cloudflare.config.ts triggers): site-runtime's standard set,
 // which is site-api's maintenance every minute and, at 03:37 UTC, the D1 dump, the media dump and the 404 prune.
 import { standardCron } from "@dustinedwards/site-runtime/site-kit";
 import { backup } from "~/lib/backup.server";

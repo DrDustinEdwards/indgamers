@@ -19,6 +19,7 @@ import { indgamers } from "@dustinedwards/site-runtime/sites";
 import { renderEmail, verification } from "capsomer/email";
 import { subscribers } from "~/db/newsletter";
 import { getDb } from "~/db/index.server";
+import { rateLimiterOf } from "~/lib/bindings.server";
 
 export type { Confirmation };
 
@@ -86,7 +87,7 @@ const refuse = (error: string, status: 422 | 429 | 503): SignupAnswer => ({
  */
 export async function signup(env: Env, request: Request, now = new Date()): Promise<SignupAnswer> {
   const verdict = await limit(
-    env.RATE_LIMITER,
+    rateLimiterOf(env),
     ipKey("subscribe", request).key,
     [{ limit: SIGNUP_LIMIT, windowSeconds: 60 }],
     { onUnavailable: "allow" },

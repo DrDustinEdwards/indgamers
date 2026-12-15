@@ -2,5 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // workers/*.ts is wrangler's `main` and its imports; the real wrangler.jsonc is gitignored, so Knip's wrangler plugin cannot read it.
   // app/site.ts is devkit siteScript's entry (/site.js, vite.config.ts), loaded by convention, not imported.
-  "entry": ["workers/*.ts", "app/site.ts"]
+  // cloudflare.config.ts is read by the cf CLI and the Vite plugin 2 (vite.config.ts), never imported, so Knip must
+  // not report it as an unused file.
+  "entry": ["workers/*.ts", "cloudflare.config.ts", "app/site.ts"]
 }

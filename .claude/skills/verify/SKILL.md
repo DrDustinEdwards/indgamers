@@ -16,7 +16,6 @@ on PATH, the one the SessionStart hook installs under `~/.cache/capsid-node/`):
 
 ```sh
 npm ci
-[ -f wrangler.jsonc ] || cp wrangler.jsonc.example wrangler.jsonc
 [ -f .dev.vars ] || cp .dev.vars.example .dev.vars
 npm run db:migrate
 ```
@@ -113,8 +112,7 @@ Permissions-Policy. Anything else in the list is a finding.
 
 Stop the dev server you started. `npm run dev` leaves
 `react-router dev` running when its own process is killed, so find it by the port
-(only your server holds it, thanks to `--strictPort`), and remove `.dev.vars` and
-`wrangler.jsonc` if you made them:
+(only your server holds it, thanks to `--strictPort`), and remove `.dev.vars` if you made it:
 
 ```sh
 kill $(pgrep -f "react-router dev --port 5317 --strictPort")
