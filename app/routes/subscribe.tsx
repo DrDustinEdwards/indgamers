@@ -9,7 +9,7 @@ import "capsomer/status.css";
 import "capsomer/banner.css";
 import "capsomer/form-status.css";
 import "capsomer/newsletter-signup.css";
-import { signup } from "~/lib/newsletter.server";
+import { signup, turnstileSiteKey } from "~/lib/newsletter.server";
 import { pageHead } from "~/lib/site";
 import type { Route } from "./+types/subscribe";
 
@@ -24,19 +24,38 @@ export const meta: Route.MetaFunction = () =>
       "Join the Ind[ie] Gamers mailing list for news, updates and playtest invitations from the studio.",
   });
 
+export function loader({ context }: Route.LoaderArgs) {
+  return { turnstileSiteKey: turnstileSiteKey(getEnv(context)) };
+}
+
 export async function action({ request, context }: Route.ActionArgs) {
   const { state, status } = await signup(getEnv(context), request);
   return data(state, { status });
 }
 
 /** The sign-up form alone, posting to /subscribe with no script: also for the home page. */
-export function SubscribeForm({ compact, state }: { compact?: boolean; state?: NewsletterState }) {
+export function SubscribeForm({
+  compact,
+  state,
+  turnstileSiteKey,
+}: {
+  compact?: boolean;
+  state?: NewsletterState;
+  turnstileSiteKey?: string | null;
+}) {
   return (
     <NewsletterSignup
       action="/subscribe"
       title={compact ? "Join the mailing list" : "Your email address"}
       plain={compact}
       state={state}
+      // /site.js draws the bot check into the marked box (app/site.ts); the widget's token posts with the form.
+      renderForm={({ children, ...props }) => (
+        <form {...props}>
+          {children}
+          {turnstileSiteKey ? <div data-turnstile={turnstileSiteKey} /> : null}
+        </form>
+      )}
       consent={
         <>
           I agree to get news, updates and playtest invitations from Ind[ie] Gamers by email and
@@ -47,12 +66,12 @@ export function SubscribeForm({ compact, state }: { compact?: boolean; state?: N
   );
 }
 
-export default function Subscribe({ actionData }: Route.ComponentProps) {
+export default function Subscribe({ actionData, loaderData }: Route.ComponentProps) {
   return (
     <section className="cap-page ig-page">
       <h1 className="ig-title">Join the mailing list</h1>
       <p>You get news, updates and playtest invitations from the studio.</p>
-      <SubscribeForm state={actionData} />
+      <SubscribeForm state={actionData} turnstileSiteKey={loaderData.turnstileSiteKey} />
     </section>
   );
 }

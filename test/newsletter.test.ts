@@ -247,3 +247,12 @@ test("an unsubscribe link needs one confirmed click, is repeatable, and a signup
   assert.equal(rows()[0].unsubscribed_at, null);
   assert.equal(rows()[0].unsubscribe_token, unsubscribeToken);
 });
+
+test("a signup whose bot check fails mails no one", async () => {
+  const { env, sent, rows } = setup();
+  const keyed = { ...env, TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" } as Env;
+  const answer = await signup(keyed, post({ email: "ada@example.com", consent: "on" }));
+  assert.equal(answer.status, 422);
+  assert.deepEqual(sent, []);
+  assert.deepEqual(rows(), []);
+});

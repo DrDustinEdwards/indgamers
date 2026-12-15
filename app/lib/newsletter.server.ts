@@ -14,6 +14,7 @@ import {
   unsubscribeFlow,
 } from "@dustinedwards/site-runtime/newsletter-drizzle";
 import { ipKey, limit, mustStop } from "@dustinedwards/site-runtime/rate-limit";
+import { verifyTurnstile } from "@dustinedwards/site-runtime/turnstile";
 import { indgamers } from "@dustinedwards/site-runtime/sites";
 import { renderEmail, verification } from "capsomer/email";
 import { subscribers } from "~/db/newsletter";
@@ -63,6 +64,10 @@ function list(env: Env) {
   });
 }
 
+/** The Turnstile site key when the bot check is on (both keys set), else null and the form shows no widget. */
+export const turnstileSiteKey = (env: Env) =>
+  env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY ? env.TURNSTILE_SITE_KEY : null;
+
 /** What the form shows (Capsomer's NewsletterSignup `state`) and the status the page answers with. */
 export type SignupAnswer = {
   state: { ok: true } | { ok: false; error: string };
@@ -96,6 +101,20 @@ export async function signup(env: Env, request: Request, now = new Date()): Prom
   if (!isEmail(email)) return refuse("Enter a valid email address.", 422);
   // Consent is a box the person ticks: no pre-ticked box and no implied opt-in.
   if (form.get("consent") !== "on") return refuse("Tick the box to agree to the emails.", 422);
+
+  // Strangers sign other people's addresses up, and those confirmation mails bounce or are reported as spam, which costs
+  // the domain its sending reputation. The check runs before any mail goes.
+  if (turnstileSiteKey(env)) {
+    const check = await verifyTurnstile(
+      String(form.get("cf-turnstile-response") ?? ""),
+      env.TURNSTILE_SECRET_KEY,
+      {
+        remoteIp: request.headers.get("CF-Connecting-IP"),
+        hostname: new URL(indgamers.origin).hostname,
+      },
+    );
+    if (!check.ok) return refuse("The check did not pass. Try again.", 422);
+  }
 
   if (!env.SEND_EMAIL || (await list(env).request(email, now)) === "unavailable")
     return refuse("Signup is not available right now. Try again later.", 503);
