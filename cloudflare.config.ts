@@ -15,7 +15,10 @@ export default defineConfig({
     compatibilityDate: "2026-10-19",
     compatibilityFlags: ["nodejs_compat", "enable_request_signal"],
     entrypoint: "./workers/app.ts",
-    // The Custom Domains the site is served on, as they are attached today.
+    // The site is served on its Custom Domains only, as they are attached today: workers.dev and preview URLs are off,
+    // and a deploy cannot turn them back on.
+    workersDev: false,
+    previewUrls: false,
     domains: ["indgamers.com", "www.indgamers.com"],
     // Run the gateway next to D1 (primary in ENAM). A page or API call waits on D1 round trips, each a few ms
     // from there instead of tens of ms or more from the visitor's colo. Static assets and stored pages are still served
