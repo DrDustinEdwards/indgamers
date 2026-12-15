@@ -12,7 +12,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "check:console": "devkit-console",
     "check:migrations": "devkit-migrations drizzle",
-    "deploy": "npm run build && cf deploy --prebuilt --mode production",
+    "deploy": "node -e \"if (!process.env.INDGAMERS_D1_DATABASE_ID) throw new Error('set INDGAMERS_D1_DATABASE_ID to the D1 database id')\" && npm run build && cf deploy --prebuilt --mode production",
     "db:migrate": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local --dir drizzle",
     "bloat": "devkit-no-bloat",
     "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
