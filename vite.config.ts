@@ -14,7 +14,8 @@ export default defineConfig({
     cloudflare({ viteEnvironment: { name: "ssr" }, remoteBindings: false }),
     reactRouter(),
   ],
-  // The Worker bundle; Vite leaves SSR output unminified by default.
-  environments: { ssr: { build: { minify: true } } },
+  // The Worker bundle; Vite leaves SSR output unminified by default. Its source maps go up with each deploy, so stack
+  // traces in Workers Logs stay readable.
+  environments: { ssr: { build: { minify: true, sourcemap: true } } },
   resolve: { tsconfigPaths: true },
 });

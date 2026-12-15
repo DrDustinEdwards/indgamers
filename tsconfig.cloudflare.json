@@ -1,6 +1,12 @@
 {
   "extends": "./tsconfig.json",
-  "include": [".react-router/types/**/*", "app/**/*", "workers/**/*", "worker-configuration.d.ts"],
+  "include": [
+    ".react-router/types/**/*",
+    "app/**/*",
+    "workers/**/*",
+    "cloudflare.config.ts",
+    ".cloudflare/types"
+  ],
   "compilerOptions": {
     "composite": true,
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
