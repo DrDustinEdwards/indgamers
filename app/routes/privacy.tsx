@@ -30,7 +30,7 @@ const policy = privacyPolicy({
   updated: PRIVACY_REVIEWED,
   operator: BUSINESS_NAME,
   address: BUSINESS_ADDRESS,
-  // wrangler.jsonc.example: logs on, traces off.
+  // cloudflare.config.ts: logs on, traces off.
   traces: 0,
   features: [
     {

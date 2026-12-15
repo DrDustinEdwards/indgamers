@@ -1,6 +1,6 @@
 # Typecheck, test, build on every pull request and on main, then a deploy from main.
-# A run on main is never canceled, so a deploy cannot stop halfway. wrangler.jsonc is not committed (it carries the
-# D1 id): the checks run on the .example, and the deploy writes the id in from a variable.
+# A run on main is never canceled, so a deploy cannot stop halfway. The D1 id is not committed (public repo):
+# cloudflare.config.ts reads it from the environment, and the deploy sets it from a variable.
 
 name: CI
 
@@ -33,7 +33,7 @@ jobs:
           cache: npm
 
       - name: Install
-        run: cp wrangler.jsonc.example wrangler.jsonc && npm ci
+        run: npm ci
 
       - name: Typecheck
         run: npm run typecheck
@@ -62,10 +62,10 @@ jobs:
   # A merge to main deploys once CI is green: migrations first, then the Worker. It needs the repo variable
   # CF_DEPLOY set to 'true' (with D1_DATABASE_ID set, and the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
   # devkit's shared deploy (worker-deploy.yml): it reads the D1 Time Travel bookmark (`d1-database`), so a bad migration is
-  # one restore to undo, then writes the D1 id into the config, applies the pending migrations that only add
-  # (devkit-migrations --apply; a drop, rename or row delete waits for a hand run) and builds,
-  # deploys with DEPLOY_SHA set to this commit, waits for /health to report it, checks the home page answers, and rolls
-  # the deploy back if it does not. A rollback never undoes a migration.
+  # one restore to undo, applies the pending migrations that only add (devkit-migrations --apply; a drop, rename or row
+  # delete waits for a hand run) and builds with the D1 id in the environment (cloudflare.config.ts reads this commit for
+  # DEPLOY_SHA), deploys with cf, waits for /health to report it, checks the home page answers, and rolls the deploy back
+  # if it does not. A rollback never undoes a migration.
   deploy:
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CF_DEPLOY == 'true'
@@ -74,25 +74,23 @@ jobs:
       cancel-in-progress: false
     uses: DrDustinEdwards/devkit/.github/workflows/worker-deploy.yml@68ac6216fef9b7a4b352eb8c9368b37020f3d1d8 # v1.0.0
     with:
+      cf: true
       worker-name: indgamers
       d1-database: indgamers
       health-url: https://indgamers.com/health
-      keep-assets: build/client
+      keep-assets: .cloudflare/output/v1/workers/default/assets
       verify-command: >-
         code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://indgamers.com/ || true);
         echo "home page answered $code";
         if [ "$code" = 200 ]; then exit 0; elif [ "$code" = 000 ]; then exit 3; else exit 1; fi
       pre-deploy: >-
-        sed -e "s|<D1_DATABASE_ID>|${{ vars.D1_DATABASE_ID }}|" wrangler.jsonc.example > wrangler.jsonc &&
-        npx devkit-migrations drizzle --apply indgamers &&
-        npm run build
-      sha-var: DEPLOY_SHA
-      # Gradual rollout (devkit D4): the new version takes 10% of traffic for 10 minutes before the live gate judges it and it
-      # takes all traffic; a refused one goes back to the version it shared traffic with. A deploy that adds a Durable Object
-      # migration sets gradual-percent to 0 for that deploy, and devkit deploys a push at once when it changes a migration a
-      # person must apply (it rewrites rows, drops a column or says `-- contract:`), since the old version cannot read that.
-      gradual-percent: 10
-      gradual-minutes: 10
+        test -n '${{ vars.D1_DATABASE_ID }}' &&
+        npx devkit-migrations drizzle --apply indgamers --cf &&
+        INDGAMERS_D1_DATABASE_ID='${{ vars.D1_DATABASE_ID }}' npm run build
+      # No gradual rollout (devkit D4): Cloudflare does not offer it for a Worker that declares Durable Objects in `exports`
+      # (cloudflare.config.ts), so the new version takes all traffic at once, the live gate judges it, and a refused one is
+      # rolled back to the version it replaced.
+      gradual-percent: 0
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -4,7 +4,6 @@ The site of Ind[ie] Gamers, an independent game studio and a Foxing LLC brand: a
 
 ## Run locally
 
-    cp wrangler.jsonc.example wrangler.jsonc
     cp .dev.vars.example .dev.vars
     npm install
     npm run db:migrate   # creates the local D1, with no entries in it
