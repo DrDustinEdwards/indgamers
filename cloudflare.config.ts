@@ -60,6 +60,9 @@ export default defineConfig({
     env: {
       // The deployed commit for /health's `sha`: the deploy job's build reads GITHUB_SHA. Empty for a local build.
       DEPLOY_SHA: bindings.text(process.env.GITHUB_SHA ?? ""),
+      // The mailing list's bot check (Turnstile): the public site key, kept here so a deploy does not drop the dashboard's copy.
+      // The secret key is a Worker secret, TURNSTILE_SECRET_KEY.
+      TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGxS5h5UdqS0ZuNQ"),
       // The devlog posts and game pages Carrel writes, the media library's rows and the mailing list.
       DB: bindings.d1({
         name: "indgamers",
