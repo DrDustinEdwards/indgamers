@@ -75,9 +75,6 @@ jobs:
     uses: DrDustinEdwards/devkit/.github/workflows/worker-deploy.yml@75e4093e48a162c68324fd8491445e610d6fbd73 # v1.0.2
     with:
       cf: true
-      # One run only: uploads over the Turnstile var set in the dashboard (declared in cloudflare.config.ts since the last
-      # PR), which cf deploy stops on. Remove this line once the deploy is green.
-      cf-force: true
       worker-name: indgamers
       d1-database: indgamers
       health-url: https://indgamers.com/health
