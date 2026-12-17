@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   drill:
-    uses: DrDustinEdwards/devkit/.github/workflows/restore-drill.yml@68ac6216fef9b7a4b352eb8c9368b37020f3d1d8 # v1.0.0
+    uses: DrDustinEdwards/devkit/.github/workflows/restore-drill.yml@75e4093e48a162c68324fd8491445e610d6fbd73 # v1.0.2
     with:
       bucket: indgamers-backups
     secrets:
