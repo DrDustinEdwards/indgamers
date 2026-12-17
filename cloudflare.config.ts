@@ -58,6 +58,10 @@ export default defineConfig({
       }),
     ],
     env: {
+      // Turnstile site key (public, safe to commit) of the indgamers.com widget. A plain-text var set in the dashboard is
+      // dropped from a deploy's config, and `cf deploy` stops on the difference, so it is declared here. The secret
+      // half, TURNSTILE_SECRET_KEY, is a dashboard secret, which a deploy keeps.
+      TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGxS5h5UdqS0ZuNQ"),
       // The deployed commit for /health's `sha`: the deploy job's build reads GITHUB_SHA. Empty for a local build.
       DEPLOY_SHA: bindings.text(process.env.GITHUB_SHA ?? ""),
       // The devlog posts and game pages Carrel writes, the media library's rows and the mailing list.
