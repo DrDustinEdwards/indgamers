@@ -12,8 +12,8 @@ const ZERO_D1 = "00000000-0000-4000-8000-000000000000";
 export default defineConfig({
   worker: {
     name: "indgamers",
-    compatibilityDate: "2026-10-19",
-    compatibilityFlags: ["nodejs_compat", "enable_request_signal"],
+    compatibilityDate: "2026-12-22",
+    compatibilityFlags: ["nodejs_compat"],
     entrypoint: "./workers/app.ts",
     // The site is served on its Custom Domains only, as they are attached today: workers.dev and preview URLs are off,
     // and a deploy cannot turn them back on.
