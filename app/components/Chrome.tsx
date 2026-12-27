@@ -2,7 +2,12 @@
 // app/site.ts wires the header's sheet and theme button.
 import { SiteHeader } from "capsomer/react/site-header";
 import { copyright } from "capsomer/behavior/family-footer";
-import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@dustinedwards/site-runtime/business";
+import {
+  BUSINESS_ADDRESS,
+  BUSINESS_NAME,
+  BUSINESS_PHONE,
+  BUSINESS_PHONE_HREF,
+} from "@dustinedwards/site-runtime/business";
 import { useState, type ReactNode } from "react";
 import { CONTROLLER } from "~/lib/art";
 import { CONTACT_EMAIL, DEVLOG_FEED_PATH, ROBLOX_GROUP_URL, SITE_NAME } from "~/lib/site";
@@ -71,6 +76,8 @@ function Footer({ shelves }: { shelves: Shelves }) {
           {line}
           <br />
           {BUSINESS_ADDRESS}
+          <br />
+          <a href={BUSINESS_PHONE_HREF}>{BUSINESS_PHONE}</a>
         </p>
         <nav className="cap-site-footer-links" data-links="quiet" aria-label="Footer">
           <a href={ROBLOX_GROUP_URL}>Roblox group</a>
